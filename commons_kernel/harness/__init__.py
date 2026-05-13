@@ -20,6 +20,12 @@ from commons_kernel.harness.llm_runner import (
     build_system_prompt,
     build_user_prompt,
 )
+from commons_kernel.harness.role_ensemble_runner import (
+    MODE_INDEPENDENT,
+    RoleEnsembleRunner,
+    build_role_system_prompt,
+    build_role_user_prompt,
+)
 from commons_kernel.harness.model_client import (
     MockModelClient,
     ModelClient,
@@ -34,16 +40,20 @@ __all__ = [
     "ComparativeRun",
     "HarnessContractError",
     "LLMRunner",
+    "MODE_INDEPENDENT",
     "MockModelClient",
     "ModelClient",
     "ModelClientError",
     "Provenance",
     "Question",
+    "RoleEnsembleRunner",
     "RunParameters",
     "RunResult",
     "SpeciesOutput",
     "SpeciesRunner",
     "StubRunner",
+    "build_role_system_prompt",
+    "build_role_user_prompt",
     "build_system_prompt",
     "build_user_prompt",
     "mock_json_response",
