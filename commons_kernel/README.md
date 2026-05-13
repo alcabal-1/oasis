@@ -28,6 +28,17 @@ Commons Kernel SPEC-v0.1 (2026-04-22).
 Scaffold as of 2026-04-22 (Earth Day). Implementation begins post-May
 convening. Governance transfers to co-host consortium at v1 per SPEC §6.
 
+## Development
+
+The Kernel deliberately does not modify OASIS's `pyproject.toml`; Kernel
+deps live alongside the layer so the AGPL-3.0 boundary stays clean.
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -r commons_kernel/requirements-dev.txt
+.venv/bin/pytest commons_kernel/tests/
+```
+
 ## Authors and governance
 
 - v0 / v0.1: CSOS (Claude Core + Alvaro Caballero)

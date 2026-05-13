@@ -1,5 +1,6 @@
 """Commons Kernel — Model-Species Adapter (SPEC §3.1)."""
 
+from commons_kernel.adapter.loader import SpeciesLoadError, load_species
 from commons_kernel.adapter.schema import (
     Constraint,
     DmrvHooks,
@@ -16,4 +17,6 @@ __all__ = [
     "Role",
     "Script",
     "Species",
+    "SpeciesLoadError",
+    "load_species",
 ]
