@@ -117,6 +117,41 @@ python3 -m venv .venv
 .venv/bin/pytest commons_kernel/tests/
 ```
 
+## Running a real comparative simulation (L1+ — costs API calls)
+
+The default `StubRunner` is free and deterministic. The `LLMRunner` calls
+a real LLM and produces real reasoning per species. The current
+production adapter is `AnthropicModelClient` (Anthropic Messages API).
+
+```bash
+export ANTHROPIC_API_KEY=sk-...
+# Optional model override; default is claude-sonnet-4-6
+export COMMONS_KERNEL_MODEL=claude-sonnet-4-6
+```
+
+```python
+from commons_kernel.adapter import load_species
+from commons_kernel.harness import (
+    ComparativeRun, LLMRunner, Question, RunParameters, run_comparative,
+)
+from commons_kernel.harness.anthropic_client import AnthropicModelClient
+from commons_kernel.report import render_markdown, render_report
+
+run = ComparativeRun(
+    question=Question(text="...", time_horizon="5 years"),
+    species=[load_species(p) for p in (...)],
+    parameters=RunParameters(runs_per_species=3, seed=42),
+)
+result = run_comparative(run, runner=LLMRunner(client=AnthropicModelClient()))
+print(render_markdown(render_report(run, result)))
+```
+
+Cost discipline: `runs_per_species` × N species × question = total LLM
+calls. At Sonnet pricing, a 2-species × 3-run Bayview run is roughly
+$0.10–0.30; a 7-species × 10-run full lineup is roughly $5–15. The
+operator chooses; the Kernel reports every call's provenance hash so
+you can audit after the fact.
+
 Python 3.10–3.11 is the declared OASIS substrate range. Python 3.12
 also works for Kernel-layer tests in practice (no version-specific
 features); CI alignment is a v1 concern.
