@@ -1,0 +1,97 @@
+# Commons Kernel — bayview-connect-v0
+#
+# A minimal v0 species file, authored on behalf of Bayview-Connect for the
+# Bayview beta question (SPEC §5). Stub-quality: the schema is intentionally
+# the smallest declaration that satisfies validate() so the harness has
+# something to load while real authorship moves to Div / Bayview 3rd
+# co-design (SPEC §3.1, §5).
+#
+# Authorship signature is a placeholder pending co-design hand-off; this
+# file is OWNED by its named author and will be re-signed by them before
+# the first Comparative Run. Until then, treat it as a CSOS-side scaffold.
+#
+# License: AGPL-3.0 (this species file ships inside commons_kernel/)
+
+species:
+  species_id: bayview-connect-v0
+  version: 0.0.1
+  author: Div / Bayview 3rd  (drafted by CSOS pending co-design)
+  authorship_signature: csos-draft:pending-codesign
+  license: AGPL-3.0
+
+  context:
+    domain: urban-neighborhood / housing + small-business
+    scale: 3rd-street-bayview-sf / 5-year-horizon
+    parameters:
+      neighborhood: bayview-3rd-street-sf
+      time_horizon_years: 5
+      handshake_grammar: amplify / invite / spaces
+
+  roles:
+    - name: small-business-owner
+      archetype: 3rd-street-anchor
+      agency: sets-prices, hires-locally, signals-vacancy-risk
+      incentives: foot-traffic, rent-stability, neighbor-trust
+    - name: resident
+      archetype: long-tenure-bayview-household
+      agency: attends-events, votes, organizes, leaves-or-stays
+      incentives: housing-stability, kin-proximity, community-belonging
+    - name: tenant-organizer
+      archetype: 907-valencia-lineage
+      agency: convenes-meetings, surfaces-grievances, drafts-asks
+      incentives: collective-power, displacement-prevention
+    - name: civic-partner
+      archetype: city-program-or-cbo
+      agency: routes-resources, validates-asks, opens-doors
+      incentives: completed-programs, equity-metrics, reputation
+
+  scripts:
+    - trigger: rent-spike-on-corridor
+      actors: [small-business-owner, resident, tenant-organizer]
+      arc: displacement-risk-rises; convening-amplifies-shared-grievance; ask-formalizes
+      consequence: collective-ask-routed-to-civic-partner OR vacancy-and-displacement
+    - trigger: vacant-storefront-on-3rd
+      actors: [small-business-owner, civic-partner, resident]
+      arc: vacancy-signals-anchor-loss; community-proposes-reuse
+      consequence: anchor-restored OR vacancy-persists-and-erodes-foot-traffic
+    - trigger: community-event-on-3rd
+      actors: [resident, small-business-owner, tenant-organizer]
+      arc: shared-presence-builds-trust; trust-lowers-cost-of-future-asks
+      consequence: participation-graph-densifies
+
+  objectives:
+    - label: small-business-anchor-retention
+      metric: anchor-tenancy-years-on-corridor
+    - label: resident-participation
+      metric: weekly-attendance-at-community-events
+    - label: housing-stability
+      metric: long-tenure-household-retention-rate
+    - label: trust-density
+      metric: cross-role-handshake-count-per-quarter
+
+  constraints:
+    - label: no-displacement
+      rationale: any pattern that displaces current Bayview residents or
+        long-tenure small businesses is disqualified, regardless of other
+        outcome gains (SPEC §1.1 — not a prediction engine; community
+        boundaries are hard limits)
+    - label: author-owned-voice
+      rationale: this species speaks for Bayview-Connect's framing; CSOS
+        does not re-author it without Div's signature (SPEC §3.1, §6)
+    - label: no-aggregate-scoring
+      rationale: outputs surface tradeoffs and assumptions; they do not
+        produce a ranked "winner" across species (SPEC §3.3)
+    - label: locality-of-judgement
+      rationale: what counts as "sustaining" is decided by Bayview
+        residents through the Deliberation Report, not by the species
+        author or by CSOS
+
+  dmrv_hooks:
+    inputs:
+      - tenancy-records-on-3rd
+      - event-attendance-logs
+      - storefront-occupancy-survey
+    outputs:
+      - participation-graph-snapshot
+      - anchor-retention-signal
+      - displacement-risk-signal
