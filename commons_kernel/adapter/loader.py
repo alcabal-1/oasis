@@ -15,6 +15,11 @@ from typing import Any, Dict, Union
 
 import yaml
 
+from commons_kernel.adapter.corpus import (
+    CorpusLoadError,
+    DEFAULT_MAX_CORPUS_CHARS,
+    load_corpus,
+)
 from commons_kernel.adapter.schema import (
     Constraint,
     DmrvHooks,
@@ -42,18 +47,30 @@ _REQUIRED_KEYS = {
     "constraints",
 }
 
-_OPTIONAL_KEYS = {"lineage", "dmrv_hooks"}
+_OPTIONAL_KEYS = {"lineage", "dmrv_hooks", "corpus_dir"}
 
 _ALLOWED_KEYS = _REQUIRED_KEYS | _OPTIONAL_KEYS
 
 
-def load_species(path: Union[str, Path]) -> Species:
+def load_species(
+    path: Union[str, Path],
+    *,
+    load_corpus_files: bool = True,
+    max_corpus_chars: int = DEFAULT_MAX_CORPUS_CHARS,
+) -> Species:
     """Load a .species.yaml file and return a Species dataclass.
+
+    If the species declares `corpus_dir:` and `load_corpus_files=True`
+    (default), the loader resolves the corpus path relative to the YAML
+    file and reads its contents into `species.corpus`. Pass
+    `load_corpus_files=False` to skip corpus loading (faster startup
+    for tests or non-LLM workflows).
 
     Raises:
         FileNotFoundError: if the path does not exist.
         SpeciesLoadError: if the YAML is malformed, missing the top-level
             `species:` key, missing required fields, or contains unknown keys.
+        CorpusLoadError: if corpus_dir is declared but cannot be loaded.
     """
     path = Path(path)
     text = path.read_text(encoding="utf-8")
@@ -84,7 +101,7 @@ def load_species(path: Union[str, Path]) -> Species:
             f"{path}: missing required species keys: {sorted(missing)}"
         )
 
-    return Species(
+    species = Species(
         species_id=body["species_id"],
         version=body["version"],
         author=body["author"],
@@ -97,7 +114,27 @@ def load_species(path: Union[str, Path]) -> Species:
         constraints=[Constraint(**c) for c in body["constraints"] or []],
         dmrv_hooks=_dmrv_from_dict(body.get("dmrv_hooks")),
         lineage=body.get("lineage"),
+        corpus_dir=body.get("corpus_dir"),
     )
+
+    if species.corpus_dir and load_corpus_files:
+        corpus_path = _resolve_corpus_dir(path, species.corpus_dir)
+        species.corpus = load_corpus(
+            corpus_path,
+            species_id=species.species_id,
+            max_chars=max_corpus_chars,
+        )
+
+    return species
+
+
+def _resolve_corpus_dir(species_yaml_path: Path, corpus_dir: str) -> Path:
+    """Resolve corpus_dir relative to the species YAML file's directory,
+    unless it's an absolute path."""
+    p = Path(corpus_dir)
+    if p.is_absolute():
+        return p
+    return (species_yaml_path.parent / p).resolve()
 
 
 def _script_from_dict(d: Dict[str, Any]) -> Script:

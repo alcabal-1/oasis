@@ -19,6 +19,10 @@ species:
   authorship_signature: csos-draft:pending-codesign
   license: AGPL-3.0
 
+  # L2: per-species corpus, relative to this YAML file.
+  # The author owns this directory; CSOS does not edit corpus content.
+  corpus_dir: ./bayview-connect-v0-corpus
+
   context:
     domain: urban-neighborhood / housing + small-business
     scale: 3rd-street-bayview-sf / 5-year-horizon

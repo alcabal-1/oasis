@@ -61,6 +61,11 @@ class Species:
     constraints: List[Constraint]
     dmrv_hooks: DmrvHooks
     lineage: Optional[str] = None
+    # L2: optional pointer to a directory of canonical framework documents.
+    # Stored as declared (relative to YAML or absolute); the loader populates
+    # `corpus` lazily with the resolved content.
+    corpus_dir: Optional[str] = None
+    corpus: Optional[object] = None  # commons_kernel.adapter.corpus.Corpus
 
     FORBIDDEN_OBJECTIVES = {
         "prediction accuracy",

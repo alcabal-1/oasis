@@ -31,6 +31,7 @@ import json
 from dataclasses import dataclass
 from typing import Any, Dict, List, Optional, Tuple
 
+from commons_kernel.adapter.corpus import Corpus, render_corpus_block
 from commons_kernel.adapter.schema import Species
 from commons_kernel.harness.harness import (
     Question,
@@ -82,6 +83,8 @@ class LLMRunner:
         seed: int,
         runs_per_species: int,
     ) -> SpeciesOutput:
+        # species.corpus (if loaded by load_species) is auto-injected
+        # by build_system_prompt; passing explicit corpus= is also supported.
         system_prompt = build_system_prompt(species)
 
         per_run: List[_RunOutput] = []
@@ -178,13 +181,24 @@ class LLMRunner:
 # ---------- prompt construction ---------------------------------------------
 
 
-def build_system_prompt(species: Species) -> str:
+def build_system_prompt(
+    species: Species, *, corpus: Optional[Corpus] = None
+) -> str:
     """Build the in-character system prompt from a species declaration.
 
     The species's content fields are not metadata — they are HOW this
     species reasons. Adopting them in the system prompt is the whole
     point of model-comparison framing (SPEC §3.1).
+
+    If a corpus is provided (L2), it is injected as REFERENCE MATERIAL
+    after the declaration and before the PROTOCOL RULES. Doctrine
+    restated after the corpus ensures protocol rules win recency bias
+    against any prompt-injection-flavored content in the corpus.
     """
+    # If species carries its own corpus from load_species(), prefer it.
+    if corpus is None and species.corpus is not None:
+        corpus = species.corpus  # type: ignore[assignment]
+
     roles_block = "\n".join(
         f"- {r.name}: archetype={r.archetype}; agency={r.agency}; "
         f"incentives={r.incentives}"
@@ -215,6 +229,9 @@ def build_system_prompt(species: Species) -> str:
         else "- (none declared)"
     )
 
+    corpus_block = render_corpus_block(corpus)
+    corpus_section = f"\n\n{corpus_block}\n" if corpus_block else ""
+
     return f"""You are reasoning IN-CHARACTER as the model-species \
 "{species.species_id}" (version {species.version}), authored by \
 {species.author}. Adopt this worldview fully — your answers must flow \
@@ -237,7 +254,7 @@ OBJECTIVES YOU OPTIMIZE FOR:
 
 HARD CONSTRAINTS YOU RESPECT (these are floors, not preferences):
 {constraints_block}
-
+{corpus_section}
 PROTOCOL RULES (Commons Kernel SPEC v0.1, non-negotiable):
 1. You produce DELIBERATION MATERIAL, not predictions. You will surface
    assumptions, tradeoffs, and recommended moves — NEVER probabilities,
