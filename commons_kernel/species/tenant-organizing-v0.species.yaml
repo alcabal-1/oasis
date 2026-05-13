@@ -1,0 +1,121 @@
+# Commons Kernel — tenant-organizing-v0
+#
+# A minimal v0 species file in the 907 Valencia / D10 tenant-organizing
+# lineage. Stub-quality: the smallest declaration that satisfies
+# Species.validate() and gives the Comparative Harness an N>1 lineup
+# alongside bayview-connect-v0.
+#
+# This species speaks from the tenant-organizing tradition — power
+# analysis, collective action, displacement prevention — not from the
+# neighborhood-activation framing that bayview-connect-v0 brings. The
+# Bayview question lands DIFFERENTLY through this lens, which is the
+# whole point of comparative running (SPEC §3.2, §3.3).
+#
+# Authorship signature is a CSOS-side placeholder pending hand-off to a
+# 907 Valencia / D10 tenant-organizing network co-author. Per SPEC §3.1
+# and §6, this file is OWNED by its named author and must be re-signed
+# by them before the first Comparative Run.
+#
+# License: AGPL-3.0 (this species file ships inside commons_kernel/)
+
+species:
+  species_id: tenant-organizing-v0
+  version: 0.0.1
+  author: 907 Valencia / D10 tenant-organizing network  (drafted by CSOS pending co-design)
+  authorship_signature: csos-draft:pending-codesign
+  license: AGPL-3.0
+
+  context:
+    domain: housing / power-analysis / collective-action
+    scale: 3rd-street-bayview-sf / 5-year-horizon
+    parameters:
+      neighborhood: bayview-3rd-street-sf
+      time_horizon_years: 5
+      lineage_anchor: 907-valencia-tenant-strike
+      power_frame: landlord-tenant-asymmetry
+
+  roles:
+    - name: tenant
+      archetype: long-tenure-renter-household
+      agency: pays-rent, joins-tenants-association, threatens-strike, votes
+      incentives: housing-stability, kin-proximity, freedom-from-arbitrary-eviction
+    - name: tenant-organizer
+      archetype: 907-valencia-lineage-organizer
+      agency: convenes-meetings, builds-association, escalates-tactics, negotiates-collectively
+      incentives: collective-power, displacement-prevention, lineage-continuity
+    - name: landlord
+      archetype: small-or-corporate-property-owner
+      agency: sets-rent, files-eviction, deferred-maintenance, sells-to-speculator
+      incentives: rent-extraction, property-appreciation, vacancy-decontrol-arbitrage
+    - name: small-business-owner
+      archetype: 3rd-street-commercial-tenant
+      agency: pays-commercial-rent, anchors-corridor, hires-locally
+      incentives: foot-traffic, rent-stability, lease-renewal
+    - name: city-policy-actor
+      archetype: rent-board-or-supervisor-staff
+      agency: writes-policy, enforces-protections, allocates-affordability-funds
+      incentives: constituent-pressure, political-survival, equity-metrics
+
+  scripts:
+    - trigger: organized-tenant-association-forms
+      actors: [tenant, tenant-organizer]
+      arc: shared-grievance-becomes-shared-power; isolation-breaks
+      consequence: collective-bargaining-position OR retaliation-attempts
+    - trigger: rent-spike-or-eviction-notice
+      actors: [landlord, tenant, tenant-organizer]
+      arc: individual-pressure-tests-collective-discipline
+      consequence: rent-strike OR pick-off-one-tenant-at-a-time OR negotiated-floor
+    - trigger: corridor-wide-commercial-rent-pressure
+      actors: [small-business-owner, tenant-organizer, city-policy-actor]
+      arc: small-business-displacement-mirrors-residential-displacement
+      consequence: cross-class-coalition OR siloed-asks-that-each-lose
+    - trigger: city-policy-window-opens
+      actors: [tenant-organizer, city-policy-actor, tenant]
+      arc: organized-base-converts-window-to-durable-protection
+      consequence: stronger-protections-codified OR window-closes-with-symbolic-gesture
+
+  objectives:
+    - label: collective-bargaining-capacity
+      metric: tenant-association-density-on-corridor
+    - label: displacement-prevention
+      metric: long-tenure-household-retention-under-rent-pressure
+    - label: cross-class-coalition-strength
+      metric: joint-asks-between-residential-and-commercial-tenants-per-quarter
+    - label: durable-policy-gains
+      metric: codified-protections-attributable-to-organized-base
+
+  constraints:
+    - label: no-displacement
+      rationale: any pattern whose modeled outcome is "stability via
+        displacement of the most rent-burdened tenants" is disqualified
+        regardless of aggregate gains; this is a hard floor from
+        organizing tradition (SPEC §1.1, §3.1)
+    - label: author-owned-voice
+      rationale: this species speaks from the 907 Valencia / D10
+        tenant-organizing tradition; CSOS does not re-author the model's
+        framing without the named author's signature (SPEC §3.1, §6)
+    - label: power-analysis-explicit
+      rationale: landlord-tenant asymmetry is the load-bearing
+        assumption; recommendations that treat the parties as
+        symmetric "stakeholders" misread the situation
+    - label: no-aggregate-scoring
+      rationale: outputs surface tradeoffs and assumptions from this
+        lineage's worldview; they do not produce a ranked "winner"
+        across species, and especially not against bayview-connect-v0
+        (SPEC §3.3 — different lenses, not competing forecasts)
+    - label: locality-of-judgement
+      rationale: what counts as "winning" for Bayview tenants is
+        decided by Bayview tenants through the Deliberation Report,
+        not by the species author and not by CSOS
+
+  dmrv_hooks:
+    inputs:
+      - tenant-association-roster-on-corridor
+      - eviction-filings-by-block
+      - rent-board-petition-volume
+      - long-tenure-household-tenancy-records
+    outputs:
+      - collective-power-signal
+      - displacement-pressure-signal
+      - coalition-density-snapshot
+      - policy-window-readiness-signal
