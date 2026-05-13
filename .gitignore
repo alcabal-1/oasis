@@ -98,4 +98,9 @@ models/
 *.sqlite3
 *.sqlite
 
+# Commons Kernel — run outputs are not committed; provenance hash on each
+# report lets you re-derive locally. Keep the dir tracked via .gitkeep.
+commons_kernel/outputs/*.md
+!commons_kernel/outputs/.gitkeep
+
 tmp
