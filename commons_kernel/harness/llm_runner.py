@@ -33,6 +33,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 from commons_kernel.adapter.corpus import Corpus, render_corpus_block
 from commons_kernel.adapter.schema import Species
+from commons_kernel.evidence import EvidencePacket, render_evidence_block
 from commons_kernel.harness.harness import (
     Question,
     SpeciesOutput,
@@ -82,6 +83,7 @@ class LLMRunner:
         shared_inputs: Dict[str, Any],
         seed: int,
         runs_per_species: int,
+        evidence_packet: Optional[EvidencePacket] = None,
     ) -> SpeciesOutput:
         # species.corpus (if loaded by load_species) is auto-injected
         # by build_system_prompt; passing explicit corpus= is also supported.
@@ -94,6 +96,7 @@ class LLMRunner:
                 shared_inputs=shared_inputs,
                 run_index=k,
                 runs_total=runs_per_species,
+                evidence_packet=evidence_packet,
             )
             output = self._run_once(
                 system=system_prompt,
@@ -287,20 +290,25 @@ def build_user_prompt(
     shared_inputs: Dict[str, Any],
     run_index: int,
     runs_total: int,
+    evidence_packet: Optional[EvidencePacket] = None,
 ) -> str:
     shared_block = (
         "\n".join(f"- {k}: {v}" for k, v in shared_inputs.items())
         if shared_inputs
-        else "- (no shared evidence supplied for this run)"
+        else "- (no shared inputs supplied for this run)"
+    )
+    evidence_block = render_evidence_block(evidence_packet)
+    evidence_section = (
+        f"\n\n{evidence_block}\n" if evidence_block else ""
     )
     return f"""COMMUNITY QUESTION (verbatim, framing=deliberation):
 > {question.text}
 
 TIME HORIZON: {question.time_horizon or "unspecified"}
 
-SHARED EVIDENCE (every species in this run sees this):
+SHARED INPUTS (every species in this run sees these):
 {shared_block}
-
+{evidence_section}
 This is run {run_index} of {runs_total}. Across multiple runs your
 outputs together produce the variance band the Comparative Harness
 requires (SPEC §3.2). Vary your reasoning across runs in ways that

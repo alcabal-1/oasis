@@ -30,6 +30,7 @@ from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional, Protocol
 
 from commons_kernel.adapter.schema import Species
+from commons_kernel.evidence import EvidencePacket
 
 
 KERNEL_VERSION = "v0.1.0-dev"
@@ -78,6 +79,11 @@ class ComparativeRun:
     species: List[Species]
     shared_inputs: Dict[str, Any] = field(default_factory=dict)
     parameters: RunParameters = field(default_factory=RunParameters)
+    # L3: optional shared evidence packet — every species in the run sees
+    # the same packet. The packet's question_text must match the run's
+    # Question.text verbatim (drift between gathered-for and asked is
+    # how silent misalignment creeps in).
+    evidence_packet: Optional[EvidencePacket] = None
 
     MIN_SPECIES = 2
 
@@ -98,6 +104,14 @@ class ComparativeRun:
                 raise HarnessContractError(
                     f"species {s.species_id!r} failed validate(): {errors}"
                 )
+        if (
+            self.evidence_packet is not None
+            and not self.evidence_packet.matches_question(self.question.text)
+        ):
+            raise HarnessContractError(
+                "evidence_packet.question_text must match Question.text "
+                "verbatim; drift between gathered-for and asked is forbidden"
+            )
 
 
 @dataclass
@@ -129,8 +143,9 @@ class RunResult:
 
 class SpeciesRunner(Protocol):
     """Pluggable runner — given a species + question + isolated shared inputs
-    + seed, produce a SpeciesOutput. Real LLM-backed runners implement this
-    against OASIS substrate; the StubRunner below is the default for MVP."""
+    + seed (+ optional evidence_packet), produce a SpeciesOutput. Real
+    LLM-backed runners implement this against OASIS substrate; the
+    StubRunner below is the default for MVP."""
 
     def run(
         self,
@@ -139,6 +154,7 @@ class SpeciesRunner(Protocol):
         shared_inputs: Dict[str, Any],
         seed: int,
         runs_per_species: int,
+        evidence_packet: Optional[EvidencePacket] = None,
     ) -> SpeciesOutput: ...
 
 
@@ -155,6 +171,7 @@ class StubRunner:
         shared_inputs: Dict[str, Any],
         seed: int,
         runs_per_species: int,
+        evidence_packet: Optional[EvidencePacket] = None,
     ) -> SpeciesOutput:
         assumptions = [
             f"this species frames the domain as {species.context.get('domain', 'unspecified')!r}",
@@ -224,6 +241,7 @@ def run_comparative(
             shared_inputs=isolated_inputs,
             seed=comparative_run.parameters.seed,
             runs_per_species=comparative_run.parameters.runs_per_species,
+            evidence_packet=comparative_run.evidence_packet,
         )
         outputs.append(output)
 

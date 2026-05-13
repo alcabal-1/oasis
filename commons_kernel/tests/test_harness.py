@@ -194,11 +194,15 @@ class _MutatingRunner:
     def __init__(self) -> None:
         self.observed_inputs: list[Dict[str, Any]] = []
 
-    def run(self, species, question, shared_inputs, seed, runs_per_species):
+    def run(
+        self, species, question, shared_inputs, seed, runs_per_species,
+        evidence_packet=None,
+    ):
         self.observed_inputs.append({k: v for k, v in shared_inputs.items()})
         shared_inputs["polluted_by"] = species.species_id
         return StubRunner().run(
-            species, question, shared_inputs, seed, runs_per_species
+            species, question, shared_inputs, seed, runs_per_species,
+            evidence_packet=evidence_packet,
         )
 
 
@@ -307,10 +311,14 @@ class _CountingRunner:
     def __init__(self) -> None:
         self.call_count = 0
 
-    def run(self, species, question, shared_inputs, seed, runs_per_species):
+    def run(
+        self, species, question, shared_inputs, seed, runs_per_species,
+        evidence_packet=None,
+    ):
         self.call_count += 1
         return StubRunner().run(
-            species, question, shared_inputs, seed, runs_per_species
+            species, question, shared_inputs, seed, runs_per_species,
+            evidence_packet=evidence_packet,
         )
 
 

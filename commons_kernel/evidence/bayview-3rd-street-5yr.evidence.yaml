@@ -1,0 +1,61 @@
+# Commons Kernel — Bayview 3rd Street evidence packet (5-year horizon)
+#
+# This is the v0 evidence packet for the Bayview beta question. It is
+# DELIBERATELY SKELETAL — most items here are pointers to evidence that
+# needs to be gathered through public-records requests, community
+# conversations, and citation pipelines. The schema works end-to-end;
+# the substance requires fieldwork (operator + co-host network).
+#
+# Curator-of-record at v1 should be a 3rd-Street community partner,
+# not CSOS. The CSOS draft below is intended to be replaced, not
+# defended.
+
+evidence:
+  question_id: bayview-3rd-street-5yr
+  question_text: "What patterns most sustain 3rd Street small businesses, resident participation, and housing stability over the next five years?"
+  time_horizon: "5 years"
+  last_updated: "2026-05-12"
+  curator: "CSOS (interim — handoff to a 3rd-Street community partner at co-design)"
+
+  items:
+    - id: corridor-geography
+      claim: "Bayview's 3rd Street runs through District 10, San Francisco, and serves as the neighborhood's primary commercial spine."
+      citation: "San Francisco District 10 (Bayview-Hunters Point) — see sf.gov supervisor district 10 page"
+      source_type: operator_note
+      date: "2026-05-12"
+      provenance_note: "General geographic context; common knowledge but stated explicitly so species do not need to assume it."
+
+    - id: lease-cycle-context
+      claim: "Commercial leases on the corridor are typically 5-year cycles, which aligns the question's time horizon with one lease-turn for most anchor businesses."
+      citation: "Commercial real estate norms for SF Bay neighborhoods; placeholder pending citation to a 2024+ market report (e.g., SF Office of Economic and Workforce Development reporting)"
+      source_type: operator_note
+      date: "2026-05-12"
+      provenance_note: "Operator framing — flag for citation upgrade. A community partner with corridor-specific lease data should validate."
+
+    - id: rent-board-data-gap
+      claim: "Eviction filings and rent-board petition volume on the corridor are publicly available through the SF Rent Board but have not yet been pulled for this packet."
+      citation: "SF Rent Board public-records: https://www.sf.gov/departments/rent-board"
+      source_type: public_record
+      date: "2026-05-12"
+      provenance_note: "Gap-flag: public-records request needed. The packet currently lacks the quantitative pressure indicator that would let species ground their displacement-risk reasoning in numbers rather than qualitative claims."
+
+    - id: long-tenure-context
+      claim: "Multi-generational Black households are part of Bayview's historical fabric; their retention is widely cited as load-bearing for the neighborhood's cultural specificity."
+      citation: "Decades of community organizing literature; needs specific anchor citation (e.g., Bayview-Hunters Point Mothers Environmental Health and Justice Committee history)"
+      source_type: community
+      date: "2026-05-12"
+      provenance_note: "Operator-framed; should be validated and attributed by a community partner before any Comparative Run that puts weight on this item."
+
+    - id: prior-interventions-flag
+      claim: "Past interventions in Bayview have a documented pattern of well-meaning outside frameworks flattening local specificity. Any species recommending intervention should account for this history."
+      citation: "Cross-referenced in multiple community organizing histories; specific citation pending"
+      source_type: community
+      date: "2026-05-12"
+      provenance_note: "Operator-framed reminder; intentionally placed in shared evidence so it is visible to every species regardless of framework."
+
+    - id: convening-infrastructure-context
+      claim: "Convening spaces for cross-role community conversation on 3rd Street include (non-exhaustive): existing community-center venues, faith-based spaces, and small-business storefronts that occasionally host. A more complete inventory is community-knowledge held outside this packet."
+      citation: "Community knowledge; specific venue list pending compilation by a 3rd-Street partner"
+      source_type: community
+      date: "2026-05-12"
+      provenance_note: "Operator-framed; flag for upgrade. The convening-space inventory matters for bayview-connect-v0's 'Spaces' primitive specifically."
