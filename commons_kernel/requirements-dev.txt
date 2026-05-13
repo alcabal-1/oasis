@@ -3,3 +3,6 @@ pytest>=8.0
 # Optional: for AnthropicModelClient (L1 production runner). Pin loosely;
 # Kernel uses only the Messages API.
 anthropic>=0.40
+# Optional: lets demo scripts load ANTHROPIC_API_KEY from a .env file at
+# the fork root instead of requiring an export every session.
+python-dotenv>=1.0

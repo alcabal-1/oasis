@@ -1,10 +1,14 @@
 """Commons Kernel — first billed Bayview demo run (L1 LLMRunner via API).
 
 Usage:
+    # Option 1: put ANTHROPIC_API_KEY in .env at the fork root (see .env.example)
+    .venv/bin/python commons_kernel/scripts/run_bayview_demo.py
+
+    # Option 2: export it in your shell instead — shell wins over .env
     export ANTHROPIC_API_KEY=sk-ant-...
     .venv/bin/python commons_kernel/scripts/run_bayview_demo.py
 
-Optional env overrides:
+Optional env overrides (in .env or shell):
     COMMONS_KERNEL_MODEL=claude-sonnet-4-6     # default; haiku/opus also valid
     COMMONS_KERNEL_RUNS=3                       # runs_per_species
     COMMONS_KERNEL_SEED=42                      # reproducibility seed
@@ -35,6 +39,17 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT))
 
+# Load .env at the fork root if present. Shell-exported vars take precedence
+# (load_dotenv's default override=False), so an ANTHROPIC_API_KEY already
+# in the shell wins over whatever is in .env.
+try:
+    from dotenv import load_dotenv
+    load_dotenv(REPO_ROOT / ".env")
+except ImportError:
+    # python-dotenv isn't installed — that's fine if the env var is already
+    # exported in the shell. Falls through to the existence check below.
+    pass
+
 from commons_kernel.adapter import load_species
 from commons_kernel.evidence import load_evidence_packet_by_id
 from commons_kernel.harness import (
@@ -59,11 +74,16 @@ OUTPUTS_DIR = REPO_ROOT / "commons_kernel" / "outputs"
 
 
 def main() -> int:
-    if not os.environ.get("ANTHROPIC_API_KEY"):
+    key = os.environ.get("ANTHROPIC_API_KEY", "")
+    if not key or key.strip().endswith("REPLACE-ME"):
         print(
-            "ERROR: ANTHROPIC_API_KEY is not set in the environment.\n"
-            "Set it via: export ANTHROPIC_API_KEY=sk-ant-...\n"
-            "Or prefix the run: ANTHROPIC_API_KEY=sk-ant-... python ...",
+            "ERROR: ANTHROPIC_API_KEY is not set (or is still the .env "
+            "placeholder).\n"
+            "Either:\n"
+            "  - Edit .env at the fork root and replace sk-ant-REPLACE-ME "
+            "with your real key, or\n"
+            "  - export ANTHROPIC_API_KEY=sk-ant-... in your shell\n"
+            "Top up at: https://console.anthropic.com/settings/billing",
             file=sys.stderr,
         )
         return 1
